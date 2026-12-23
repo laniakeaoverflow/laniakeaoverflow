@@ -1,29 +1,29 @@
-### LLM Post-Training & GPU Systems
+### LLM Post-Training
 
-Working on Triton sparse attention kernels, single-GPU extreme-context training, and numerical forensics for post-training and RLVR pipelines.
+Working on long-context post-training, online reinforcement learning with verifiable rewards (RLVR), and numerical reliability in LLM training pipelines.
 
 ---
 
 ### Featured Project: [`qwen4-flash-qsa`](https://github.com/laniakeaoverflow/qwen4-flash-qsa)
 
-Standalone **Direct-Gather Triton Flash-QSA** forward/backward kernel and single-H200 extreme-context (`16K–842K`) FP32-LoRA training engine for **`Qwen4-35B-A3B`** — verified on `1× NVIDIA H200` with `100%` public weights and `WikiText-103` inputs (`49/49` tests passing).
+Long-context FP32-LoRA post-training engine and exact sparse-attention (`Flash-QSA`) implementation for **`Qwen4-35B-A3B`** — enabling unclipped fine-tuning up to **`842,635` tokens** (verified on official weights and deterministic `WikiText-103` sequences, `49/49` parity and correctness tests passing).
 
-- **Extreme-context scaling**: **`4,276 tok/s`** steady-state at **`842,635` densely supervised tokens** (`130.95 GiB` peak allocated VRAM, zero OOM)
-- **Kernel speedup**: **`12.5×–35.3×`** faster than Union-SDPA (`EFFICIENT`) and **`13.4×–22.5×`** faster than `CUDNN` across tile union expansion $\rho_{64} \in [1, 32]$; **`3.22×–3.34×`** faster backward via Hopper `relaxed` FP32 atomics
-- **Systems forensics**: `IndexBackward0` sink-row contention (`5.80×`), atomic-free MoE forward combine (`12.66% → 0.00%` run-to-run drift), `64K` overlapping chunked PLE (`0.000000` boundary error), and true CUDA-event PCIe Gen5 transfer telemetry
+- **Extreme-context fine-tuning**: sustains **`4,276 tok/s`** steady-state at **`842,635` densely supervised tokens** without context truncation
+- **Exact sparse attention (`Flash-QSA`)**: **`12.5×–35.3×`** faster than Union-SDPA (`EFFICIENT`) and **`13.4×–22.5×`** faster than `CUDNN` across realistic sparse-routing regimes
+- **Post-training numerical reliability**: eliminates silent `12.66%` run-to-run MoE forward combine drift (`0.00%` drift, `2.2×` lower error vs FP64), verifies exact `64K` PLE chunk boundaries across EOS tokens, and validates 24-layer LoRA gradient parity
 
-[![Single-H200 Extreme-Context Scaling](https://raw.githubusercontent.com/laniakeaoverflow/qwen4-flash-qsa/main/docs/figures/fig1_extreme_context_scaling.svg)](https://github.com/laniakeaoverflow/qwen4-flash-qsa)
+[![Extreme-Context Scaling](https://raw.githubusercontent.com/laniakeaoverflow/qwen4-flash-qsa/main/docs/figures/fig1_extreme_context_scaling.svg)](https://github.com/laniakeaoverflow/qwen4-flash-qsa)
 
-→ [Triton Kernel](https://github.com/laniakeaoverflow/qwen4-flash-qsa/blob/main/flash_qsa/triton_flash_qsa.py) · [5-Part Engineering Report](https://github.com/laniakeaoverflow/qwen4-flash-qsa/blob/main/docs/engineering-report.md) · [H200 Benchmarks](https://github.com/laniakeaoverflow/qwen4-flash-qsa/tree/main/results/h200)
+→ [Repository](https://github.com/laniakeaoverflow/qwen4-flash-qsa) · [Technical Report](https://github.com/laniakeaoverflow/qwen4-flash-qsa/blob/main/docs/engineering-report.md) · [Reproducible Benchmarks](https://github.com/laniakeaoverflow/qwen4-flash-qsa/tree/main/results/h200)
 
 ---
 
-### Focus & Up Next
+### Research & Engineering Focus
 
-- **Sparse & Hybrid Attention Kernels**: Triton / CUDA kernels for QSA, Gated DeltaNet (`FLA`), and long-context memory scheduling
-- **Numerical Systems Forensics**: atomic memory ordering, MoE determinism, cross-stream lifetimes, and train–inference numerical drift
-- **Up Next**: Online multi-turn RLVR, branching credit assignment, and cross-engine (`vLLM ↔ FSDP2`) train–inference consistency
+- **Long-Context Post-Training**: full-trajectory SFT and FP32-LoRA adaptation on `128K–842K` sequences without truncation
+- **Numerical Reliability in Post-Training**: auditing silent forward/gradient drift, MoE routing stability, and train–inference consistency
+- **Up Next**: online multi-turn RLVR, branching credit assignment, and cross-engine train–inference alignment
 
-`PyTorch` · `Triton` · `CUDA` · `Transformers / PEFT / FLA` · `vLLM / verl`
+`PyTorch` · `Transformers / PEFT` · `vLLM / verl` · `Long-Context SFT & RLVR`
 
-<sub>Issues, reproductions, and technical discussions are always welcome — if [`qwen4-flash-qsa`](https://github.com/laniakeaoverflow/qwen4-flash-qsa) helps your work, feel free to leave a ⭐.</sub>
+<sub>Issues, reproductions, and discussions are always welcome — if [`qwen4-flash-qsa`](https://github.com/laniakeaoverflow/qwen4-flash-qsa) helps your post-training work, feel free to leave a ⭐.</sub>
